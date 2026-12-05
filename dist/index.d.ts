@@ -36,5 +36,5 @@ interface esbuildSvelteOptions {
      */
     filterWarnings?: (warning: Warning) => boolean;
 }
-export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin;
-export {};
+declare function sveltePlugin(options?: esbuildSvelteOptions): Plugin;
+export = sveltePlugin;
