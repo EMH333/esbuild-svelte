@@ -30,6 +30,15 @@ const esbuildCommon = {
     });
     program.emit();
 
+    // the cjs version uses `module.exports =`, so the types need `export =` to match
+    const dts = await read("./dist/index.d.ts", "utf8");
+    await write(
+        "./dist/index.d.ts",
+        dts
+            .replace("export default function sveltePlugin(", "declare function sveltePlugin(")
+            .replace(/^export {};$/m, "export = sveltePlugin;"),
+    );
+
     //wait for esbuild to finish then rewrite imports for cjs version
     await result;
     let output = await read("./dist/index.mjs", "utf8");
