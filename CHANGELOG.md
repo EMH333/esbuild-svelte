@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Use `export =` in types to match the CommonJS build ([#402](https://github.com/EMH333/esbuild-svelte/pull/402))
+- Move to Biome as formatter/linter
+
 ## 0.9.5
 
 - Remove `target` from options passed to `.svelte.ts` module transformation (fixes [#378](https://github.com/EMH333/esbuild-svelte/issues/378))
