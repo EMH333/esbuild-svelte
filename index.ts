@@ -324,7 +324,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                         }
                     }
 
-                    let contents = `${js.code}\n//#·sourceMappingURL=${js.map.toUrl()}`;
+                    let contents = `${js.code}\n//# sourceMappingURL=${js.map.toUrl()}`;
 
                     //if svelte emits css seperately, then store it in a map and import it from the js
                     if (compilerOptions.css === "external" && css?.code) {
@@ -333,9 +333,9 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                             .replace(/\\/g, "/");
                         cssCode.set(
                             cssPath,
-                            `${css.code}/*#·sourceMappingURL=${css.map.toUrl()}·*/`,
+                            `${css.code}/*# sourceMappingURL=${css.map.toUrl()} */`,
                         );
-                        contents = `${contents}\nimport·"${cssPath}";`;
+                        contents = `${contents}\nimport "${cssPath}";`;
                     }
 
                     if (opts.filterWarnings) {

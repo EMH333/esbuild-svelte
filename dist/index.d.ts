@@ -1,6 +1,5 @@
-import type { CompileOptions, ModuleCompileOptions, CompileResult } from "svelte/compiler";
-import type { PreprocessorGroup } from "svelte/compiler";
 import type { Plugin, TransformOptions } from "esbuild";
+import type { CompileOptions, CompileResult, ModuleCompileOptions, PreprocessorGroup } from "svelte/compiler";
 type Warning = CompileResult["warnings"][number];
 interface esbuildSvelteOptions {
     /**
