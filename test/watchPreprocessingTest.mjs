@@ -1,7 +1,7 @@
+import { writeFileSync } from "node:fs";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 import { context } from "esbuild";
-import { writeFileSync } from "fs";
-import { dirname } from "path";
-import { fileURLToPath } from "url";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
 import sveltePlugin from "../dist/index.mjs";

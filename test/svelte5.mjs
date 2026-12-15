@@ -138,7 +138,7 @@ test("Svelte module typescript direct-options minification", async () => {
     }
 
     try {
-        const results = await build({
+        const _results = await build({
             ...commonOptions,
             entryPoints: ["./test/fixtures/ts-module-minification/entry.ts"],
             outdir: "./example-js/dist",
@@ -192,7 +192,7 @@ test("Do not preprocess Svelte module files", async () => {
                         markup: ({ content, filename }) => {
                             // a toy preprocessor, which expects to parse svelte component markup (not raw javascript)
                             try {
-                                const ast = parse(content, { modern: true, filename });
+                                const _ast = parse(content, { modern: true, filename });
                             } catch (err) {
                                 throw new Error(`${err}\n\nExpected svelte component, not module`);
                             }

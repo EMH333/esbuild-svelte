@@ -1,5 +1,5 @@
+import { relative } from "node:path";
 import { build } from "esbuild";
-import { relative } from "path";
 import { typescript } from "svelte-preprocess-esbuild";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
@@ -13,7 +13,6 @@ test("Preprocessor Sourcemap test", async () => {
         entryPoints: ["./test/fixtures/preprocessing-sourcemaps/pp-sourcemaps.js"],
         outdir: "../example/dist",
         sourcemap: "external",
-        outdir: "out",
         plugins: [sveltePlugin({ preprocess: [{ style: sass() }, typescript()] })],
         logLevel: "silent",
     });

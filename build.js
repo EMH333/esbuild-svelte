@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-const { readFile, writeFile } = require("fs");
-const { promisify } = require("util");
+const { readFile, writeFile } = require("node:fs");
+const { promisify } = require("node:util");
 const esbuild = require("esbuild");
 const ts = require("typescript");
 const { rewrite } = require("rewrite-imports");

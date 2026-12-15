@@ -21,15 +21,15 @@ test("Without esbuild", async () => {
         let failed = false;
         const out = await processor({ path: "./example-js/index.svelte" });
 
-        if (out && out.warnings && out.warnings.length != 0) {
+        if (out?.warnings && out.warnings.length !== 0) {
             console.error(out.warnings);
             failed = true;
         }
-        if (out && out.errors && out.errors.length != 0) {
+        if (out?.errors && out.errors.length !== 0) {
             console.error(out.errors);
             failed = true;
         }
-        if (out && out.contents.length < 5) {
+        if (out?.contents.length < 5) {
             console.error("Not the expected length");
             failed = true;
         }
@@ -37,8 +37,8 @@ test("Without esbuild", async () => {
         assert.not.ok(failed);
     };
 
-    build.onResolve = async (selection, processor) => {};
-    build.onEnd = async (callback) => {};
+    build.onResolve = async (_selection, _processor) => {};
+    build.onEnd = async (_callback) => {};
     build.initialOptions = {};
     await sveltePlugin().setup(build);
 });

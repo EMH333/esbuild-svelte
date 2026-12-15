@@ -1,9 +1,10 @@
 //original version from https://github.com/evanw/esbuild/blob/plugins/docs/plugin-examples.md
 
+import { readFile, statSync } from "node:fs";
+import { basename, dirname, relative } from "node:path";
+import { promisify } from "node:util";
 import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import type { Location, OnLoadResult, PartialMessage, Plugin, TransformOptions } from "esbuild";
-import { readFile, statSync } from "fs";
-import { basename, dirname, relative } from "path";
 import type {
     CompileOptions,
     CompileResult,
@@ -11,7 +12,6 @@ import type {
     PreprocessorGroup,
 } from "svelte/compiler";
 import { compile, preprocess, VERSION } from "svelte/compiler";
-import { promisify } from "util";
 
 type Warning = CompileResult["warnings"][number];
 
@@ -66,6 +66,7 @@ function convertMessage(
     { message, start, end }: Warning,
     filename: string,
     source: string,
+    // biome-ignore lint/suspicious/noExplicitAny: passed to TraceMap, it handles typing
     sourcemap: any,
 ): PartialMessage {
     let location: Partial<Location> = {};
@@ -97,7 +98,7 @@ function convertMessage(
     return { text: message, location };
 }
 
-const SVELTE_VERSION = VERSION.split(".").map((v) => parseInt(v))[0];
+const SVELTE_VERSION = VERSION.split(".").map((v) => parseInt(v, 10))[0];
 const SVELTE_JAVASCRIPT_MODULE_FILTER = /\.svelte\.js$/;
 const SVELTE_TYPESCRIPT_MODULE_FILTER = /\.svelte\.ts$/;
 const SVELTE_MODULE_FILTER = new RegExp(
@@ -169,7 +170,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                 opts.esbuildTsTransformOptions ??
                 Object.fromEntries(
                     Object.entries(build.initialOptions).filter(
-                        ([key, val]) => !TS_MODULE_DISALLOWED_OPTIONS.includes(key),
+                        ([key, _val]) => !TS_MODULE_DISALLOWED_OPTIONS.includes(key),
                     ),
                 );
 
@@ -224,6 +225,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                         });
 
                         source = result.code;
+                        // biome-ignore lint/suspicious/noExplicitAny: exception
                     } catch (e: any) {
                         const result: OnLoadResult = {};
                         result.errors = [
@@ -264,7 +266,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                             preprocessResult = await preprocess(source, opts.preprocess, {
                                 filename,
                             });
-                        } catch (e: any) {
+                        } catch (e) {
                             // if preprocess failed there are chances that an external dependency caused exception
                             // to avoid stop watching those files, we keep the previous dependencies if available
                             if (cachedFile) {
@@ -277,8 +279,8 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                             // normalize the sourcemap 'source' entrys to all match if they are the same file
                             // needed because of differing handling of file names in preprocessors
                             const fixedMap = preprocessResult.map as { sources: Array<string> };
-                            const idx = fixedMap.sources.findIndex((val) => val === filename);
-                            if (idx != -1) {
+                            const idx = fixedMap.sources.indexOf(filename);
+                            if (idx !== -1) {
                                 fixedMap.sources[idx] = basename(filename);
                             }
                             compilerOptions.sourcemap = fixedMap;
@@ -316,13 +318,13 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                         }
 
                         const baseFileName = basename(filename);
-                        const idx = js.map.sources.findIndex((val) => val === baseFileName);
-                        if (idx != -1) {
+                        const idx = js.map.sources.indexOf(baseFileName);
+                        if (idx !== -1) {
                             js.map.sourcesContent[idx] = originalSource;
                         }
                     }
 
-                    let contents = js.code + `\n//# sourceMappingURL=` + js.map.toUrl();
+                    let contents = `${js.code}\n//#·sourceMappingURL=${js.map.toUrl()}`;
 
                     //if svelte emits css seperately, then store it in a map and import it from the js
                     if (compilerOptions.css === "external" && css?.code) {
@@ -331,9 +333,9 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                             .replace(/\\/g, "/");
                         cssCode.set(
                             cssPath,
-                            css.code + `/*# sourceMappingURL=${css.map.toUrl()} */`,
+                            `${css.code}/*#·sourceMappingURL=${css.map.toUrl()}·*/`,
                         );
-                        contents = contents + `\nimport "${cssPath}";`;
+                        contents = `${contents}\nimport·"${cssPath}";`;
                     }
 
                     if (opts.filterWarnings) {
@@ -359,6 +361,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                     result.watchFiles = Array.from(dependencyModificationTimes.keys());
 
                     return result;
+                    // biome-ignore lint/suspicious/noExplicitAny: exception
                 } catch (e: any) {
                     const result: OnLoadResult = {};
                     result.errors = [

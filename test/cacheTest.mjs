@@ -1,7 +1,7 @@
+import { mkdirSync, unlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { build, context } from "esbuild";
-import { mkdirSync, unlinkSync, utimesSync, writeFileSync } from "fs";
-import { tmpdir } from "os";
-import { join } from "path";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
 import sveltePlugin from "../dist/index.mjs";
@@ -123,7 +123,7 @@ test("Preprocess w/ deps delete", async () => {
             "stat",
             "`stat` shouldn't be generating the error message",
         );
-        assert.ok(err.errors.length == 1, "There should be one error");
+        assert.ok(err.errors.length === 1, "There should be one error");
     } finally {
         result.dispose();
     }
@@ -148,7 +148,7 @@ test("Don't cache errors", async () => {
         await result.rebuild();
         assert.ok(true);
     } catch (err) {
-        assert.not.ok(true); //expect to not to
+        assert.unreachable(err);
     } finally {
         result.dispose();
     }

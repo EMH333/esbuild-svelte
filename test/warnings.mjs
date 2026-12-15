@@ -96,7 +96,6 @@ test("Preprocessor warnings are as expected", async () => {
         splitting: true,
         write: false, //Don't write anywhere
         sourcemap: "external",
-        outdir: "out",
         plugins: [sveltePlugin({ preprocess: [{ style: sass() }, typescript()] })],
         logLevel: "silent",
     });

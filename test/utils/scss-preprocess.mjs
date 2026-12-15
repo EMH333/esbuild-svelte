@@ -1,6 +1,6 @@
-import { dirname } from "path";
+import { dirname } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import * as sassCompiler from "sass";
-import { fileURLToPath, pathToFileURL } from "url";
 
 export function sass() {
     return ({ filename, content, attributes }) => {
