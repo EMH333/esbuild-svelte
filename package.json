@@ -2,41 +2,41 @@
   "name": "esbuild-svelte",
   "version": "0.9.5",
   "description": "esbuild plugin to resolve .svelte files",
+  "keywords": [
+    "svelte",
+    "esbuild",
+    "plugin"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/EMH333/esbuild-svelte.git"
   },
-  "module": "dist/index.mjs",
+  "license": "MIT",
+  "author": {
+    "name": "Ethan Hampton",
+    "url": "https://www.ethohampton.com"
+  },
   "main": "dist/index.js",
+  "module": "dist/index.mjs",
   "types": "dist/index.d.ts",
   "files": [
     "/dist",
     "/CHANGELOG.md"
   ],
   "scripts": {
+    "build": "node build.js",
+    "fix": "biome check --write",
+    "lint": "biome check",
+    "lint-ci": "biome ci",
     "prepublishOnly": "git push origin --follow-tags",
-    "postversion": "npm publish",
-    "preversion": "npm run lint && npm run build && npm test && npm run test:compatibility",
     "pretest": "tsc -p tsconfig.json --noEmit",
     "test": "uvu test/ .*\\.mjs",
     "test:compatibility": "npm run build && test/versionTests/versionTests.sh",
-    "build": "node build.js",
-    "lint": "biome check",
-    "fix": "biome check --write"
+    "preversion": "npm run lint && npm run build && npm test && npm run test:compatibility",
+    "postversion": "npm publish"
   },
-  "keywords": [
-    "svelte",
-    "esbuild",
-    "plugin"
-  ],
-  "author": {
-    "name": "Ethan Hampton",
-    "url": "https://www.ethohampton.com"
-  },
-  "license": "MIT",
-  "peerDependencies": {
-    "esbuild": ">=0.17.0",
-    "svelte": ">=4.2.1 <6"
+  "dependencies": {
+    "@jridgewell/trace-mapping": "^0.3.19"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
@@ -49,11 +49,12 @@
     "typescript": "^6",
     "uvu": "^0.5.6"
   },
+  "peerDependencies": {
+    "esbuild": ">=0.17.0",
+    "svelte": ">=4.2.1 <6"
+  },
   "engines": {
     "node": ">=18"
-  },
-  "dependencies": {
-    "@jridgewell/trace-mapping": "^0.3.19"
   },
   "allowScripts": {
     "esbuild": true

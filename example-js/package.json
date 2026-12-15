@@ -1,4 +1,5 @@
 {
+  "private": true,
   "main": "buildscript.js",
   "scripts": {
     "build": "node buildscript.js"
@@ -7,6 +8,5 @@
     "esbuild": "^0.28.1",
     "esbuild-svelte": "^0.9.0",
     "svelte": "^5.1.3"
-  },
-  "private": true
+  }
 }

@@ -10,7 +10,6 @@
   },
   "formatter": {
     "enabled": true,
-    "formatWithErrors": false,
     "indentStyle": "space",
     "lineWidth": 100,
     "includes": ["**", "!**/package-lock.json", "!example/package-lock.json"]
@@ -35,7 +34,8 @@
     "enabled": true,
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": "on",
+        "useSortedPackageJson": "on"
       }
     }
   }

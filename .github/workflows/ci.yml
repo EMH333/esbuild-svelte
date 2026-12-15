@@ -49,7 +49,7 @@ jobs:
 
       # Now install packages and lint
       - run: npm ci
-      - run: npm run lint
+      - run: npm run lint-ci
 
       # now build and run compatibility tests
       - run: npm run build
