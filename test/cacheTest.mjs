@@ -1,12 +1,12 @@
-import { test } from "uvu";
-import * as assert from "uvu/assert";
 import { build, context } from "esbuild";
-import { mkdirSync, unlinkSync, writeFileSync, utimesSync } from "fs";
-import { sass } from "./utils/scss-preprocess.mjs";
-import sveltePlugin from "../dist/index.mjs";
+import { mkdirSync, unlinkSync, utimesSync, writeFileSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
+import { test } from "uvu";
+import * as assert from "uvu/assert";
+import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
+import { sass } from "./utils/scss-preprocess.mjs";
 
 //with cache enabled
 test("Basic cache", async () => {
@@ -19,7 +19,7 @@ test("Basic cache", async () => {
 });
 
 async function incrementalTest() {
-    let result = await context({
+    const result = await context({
         ...commonOptions,
         entryPoints: ["./example-js/entry.js"],
         outdir: "../example-js/dist",
@@ -67,12 +67,12 @@ async function depsSetup(cacheType) {
         logLevel: "silent",
     });
     //make sure and build at least once
-    let firstOut = await result.rebuild();
+    const firstOut = await result.rebuild();
     return { result, firstOut, dirname };
 }
 
 test("Preprocess w/ deps basic", async () => {
-    let { result, firstOut, dirname } = await depsSetup(true);
+    const { result, firstOut, dirname } = await depsSetup(true);
 
     // Set color to green
     writeFileSync(join(dirname, "/xyz.sass"), ".xyz\n  color: green");
@@ -88,7 +88,7 @@ test("Preprocess w/ undefined cache", async () => {
     const now = new Date();
     const lastYear = new Date(now.getFullYear() - 1, 11, 30);
 
-    let { result, firstOut, dirname } = await depsSetup(undefined);
+    const { result, firstOut, dirname } = await depsSetup(undefined);
 
     // Set color to green
     writeFileSync(join(dirname, "/xyz.sass"), ".xyz\n  color: green");
@@ -109,7 +109,7 @@ test("Preprocess w/ undefined cache", async () => {
 });
 
 test("Preprocess w/ deps delete", async () => {
-    let { result, dirname } = await depsSetup(true);
+    const { result, dirname } = await depsSetup(true);
 
     // remove file
     unlinkSync(join(dirname, "/xyz.sass"));
@@ -130,7 +130,7 @@ test("Preprocess w/ deps delete", async () => {
 });
 
 test("Don't cache errors", async () => {
-    let { result, dirname } = await depsSetup(true);
+    const { result, dirname } = await depsSetup(true);
 
     // remove file
     unlinkSync(join(dirname, "/xyz.sass"));

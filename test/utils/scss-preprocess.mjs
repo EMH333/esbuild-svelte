@@ -1,9 +1,9 @@
 import { dirname } from "path";
-import { pathToFileURL, fileURLToPath } from "url";
 import * as sassCompiler from "sass";
+import { fileURLToPath, pathToFileURL } from "url";
 
 export function sass() {
-    return function ({ filename, content, attributes }) {
+    return ({ filename, content, attributes }) => {
         if (
             !(
                 attributes.type?.includes("text/scss") ||

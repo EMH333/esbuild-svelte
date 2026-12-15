@@ -1,11 +1,11 @@
+import { build } from "esbuild";
+import { relative } from "path";
+import { typescript } from "svelte-preprocess-esbuild";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
-import { relative } from "path";
-import { build } from "esbuild";
-import { typescript } from "svelte-preprocess-esbuild";
-import { sass } from "./utils/scss-preprocess.mjs";
 import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
+import { sass } from "./utils/scss-preprocess.mjs";
 
 test("Preprocessor Sourcemap test", async () => {
     const result = await build({
@@ -23,7 +23,7 @@ test("Preprocessor Sourcemap test", async () => {
 
     assert.equal(result.outputFiles.length, 4);
 
-    for (let out of result.outputFiles) {
+    for (const out of result.outputFiles) {
         if (relative(process.cwd(), out.path) === "out/pp-sourcemaps.js.map") {
             const json = JSON.parse(out.text);
 

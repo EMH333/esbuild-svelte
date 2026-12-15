@@ -1,13 +1,17 @@
 //original version from https://github.com/evanw/esbuild/blob/plugins/docs/plugin-examples.md
-import { preprocess, compile, VERSION } from "svelte/compiler";
-import { dirname, basename, relative } from "path";
-import { promisify } from "util";
-import { readFile, statSync } from "fs";
-import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 
-import type { CompileOptions, ModuleCompileOptions, CompileResult } from "svelte/compiler";
-import type { PreprocessorGroup } from "svelte/compiler";
-import type { OnLoadResult, Plugin, Location, PartialMessage, TransformOptions } from "esbuild";
+import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
+import type { Location, OnLoadResult, PartialMessage, Plugin, TransformOptions } from "esbuild";
+import { readFile, statSync } from "fs";
+import { basename, dirname, relative } from "path";
+import type {
+    CompileOptions,
+    CompileResult,
+    ModuleCompileOptions,
+    PreprocessorGroup,
+} from "svelte/compiler";
+import { compile, preprocess, VERSION } from "svelte/compiler";
+import { promisify } from "util";
 
 type Warning = CompileResult["warnings"][number];
 
@@ -66,8 +70,8 @@ function convertMessage(
 ): PartialMessage {
     let location: Partial<Location> = {};
     if (start && end) {
-        let lineText = source.split(/\r\n|\r|\n/g)[start.line - 1];
-        let lineEnd = start.line === end.line ? end.column : lineText.length;
+        const lineText = source.split(/\r\n|\r|\n/g)[start.line - 1];
+        const lineEnd = start.line === end.line ? end.column : lineText.length;
 
         // Adjust the start and end positions based on what the preprocessors did so the positions are correct
         if (sourcemap) {
@@ -208,8 +212,8 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                 }
 
                 //reading files
-                let originalSource = await promisify(readFile)(args.path, "utf8");
-                let filename = relative(process.cwd(), args.path);
+                const originalSource = await promisify(readFile)(args.path, "utf8");
+                const filename = relative(process.cwd(), args.path);
                 let source = originalSource;
 
                 if (SVELTE_TYPESCRIPT_MODULE_FILTER.test(filename)) {
@@ -221,7 +225,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
 
                         source = result.code;
                     } catch (e: any) {
-                        let result: OnLoadResult = {};
+                        const result: OnLoadResult = {};
                         result.errors = [
                             convertMessage(
                                 e,
@@ -239,12 +243,12 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                 const dependencyModificationTimes = new Map<string, Date>();
                 dependencyModificationTimes.set(args.path, statSync(args.path).mtime); // add the target file
 
-                let compilerOptions = {
+                const compilerOptions = {
                     css: "external" as "external",
                     ...opts.compilerOptions,
                 };
 
-                let moduleCompilerOptions: ModuleCompileOptions = {
+                const moduleCompilerOptions: ModuleCompileOptions = {
                     ...opts.moduleCompilerOptions,
                 };
 
@@ -272,7 +276,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                         if (preprocessResult.map) {
                             // normalize the sourcemap 'source' entrys to all match if they are the same file
                             // needed because of differing handling of file names in preprocessors
-                            let fixedMap = preprocessResult.map as { sources: Array<string> };
+                            const fixedMap = preprocessResult.map as { sources: Array<string> };
                             const idx = fixedMap.sources.findIndex((val) => val === filename);
                             if (idx != -1) {
                                 fixedMap.sources[idx] = basename(filename);
@@ -322,7 +326,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
 
                     //if svelte emits css seperately, then store it in a map and import it from the js
                     if (compilerOptions.css === "external" && css?.code) {
-                        let cssPath = args.path
+                        const cssPath = args.path
                             .replace(".svelte", ".esbuild-svelte-fake-css") //TODO append instead of replace to support different svelte filters
                             .replace(/\\/g, "/");
                         cssCode.set(
@@ -356,7 +360,7 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
 
                     return result;
                 } catch (e: any) {
-                    let result: OnLoadResult = {};
+                    const result: OnLoadResult = {};
                     result.errors = [
                         convertMessage(e, args.path, originalSource, compilerOptions.sourcemap),
                     ];

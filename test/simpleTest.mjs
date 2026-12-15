@@ -1,13 +1,13 @@
+import { build as _build } from "esbuild";
+import { VERSION } from "svelte/compiler";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
-import { build as _build } from "esbuild";
-import sveltePlugin from "../dist/index.mjs";
 import sveltePluginCJS from "../dist/index.js";
+import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
-import { VERSION } from "svelte/compiler";
 
 test("Without esbuild", async () => {
-    let build = {};
+    const build = {};
     //should have no errors or warnings
     build.onLoad = async function onLoad(selection, processor) {
         //ignore the css and direct import loaders for now
@@ -19,7 +19,7 @@ test("Without esbuild", async () => {
         }
 
         let failed = false;
-        let out = await processor({ path: "./example-js/index.svelte" });
+        const out = await processor({ path: "./example-js/index.svelte" });
 
         if (out && out.warnings && out.warnings.length != 0) {
             console.error(out.warnings);
@@ -37,8 +37,8 @@ test("Without esbuild", async () => {
         assert.not.ok(failed);
     };
 
-    build.onResolve = async function (selection, processor) {};
-    build.onEnd = async function (callback) {};
+    build.onResolve = async (selection, processor) => {};
+    build.onEnd = async (callback) => {};
     build.initialOptions = {};
     await sveltePlugin().setup(build);
 });

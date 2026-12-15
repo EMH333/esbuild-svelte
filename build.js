@@ -14,9 +14,9 @@ const esbuildCommon = {
     target: ["node18.12.0"],
 };
 
-(async function () {
+(async () => {
     //start esbuild process
-    let result = esbuild.build({
+    const result = esbuild.build({
         format: "esm",
         outfile: "./dist/index.mjs",
         ...esbuildCommon,
@@ -41,7 +41,7 @@ const esbuildCommon = {
 
     //wait for esbuild to finish then rewrite imports for cjs version
     await result;
-    let output = await read("./dist/index.mjs", "utf8");
+    const output = await read("./dist/index.mjs", "utf8");
     await write(
         "./dist/index.js",
         rewrite(output).replace(

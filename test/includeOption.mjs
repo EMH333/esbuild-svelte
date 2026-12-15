@@ -1,6 +1,6 @@
+import { build } from "esbuild";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
-import { build } from "esbuild";
 import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
 

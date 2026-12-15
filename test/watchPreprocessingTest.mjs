@@ -1,12 +1,12 @@
+import { context } from "esbuild";
+import { writeFileSync } from "fs";
+import { dirname } from "path";
+import { fileURLToPath } from "url";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
-import { writeFileSync } from "fs";
-import { fileURLToPath } from "url";
-import { dirname } from "path";
-import { context } from "esbuild";
-import { sass } from "./utils/scss-preprocess.mjs";
 import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
+import { sass } from "./utils/scss-preprocess.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);

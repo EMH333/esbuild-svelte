@@ -1,6 +1,6 @@
-import fs from "fs";
 import esbuild from "esbuild";
 import esbuildSvelte from "esbuild-svelte";
+import fs from "fs";
 import { sveltePreprocess } from "svelte-preprocess";
 
 //make sure the directoy exists before stuff gets put into it

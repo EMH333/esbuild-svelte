@@ -1,9 +1,9 @@
+import { build } from "esbuild";
+import { parse, VERSION } from "svelte/compiler";
 import { test } from "uvu";
 import * as assert from "uvu/assert";
-import { build } from "esbuild";
 import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
-import { VERSION, parse } from "svelte/compiler";
 
 test("Simple Svelte v5 build", async () => {
     // only run for svelte 5
@@ -189,7 +189,7 @@ test("Do not preprocess Svelte module files", async () => {
                 compilerOptions: { dev: true },
                 preprocess: [
                     {
-                        markup: function ({ content, filename }) {
+                        markup: ({ content, filename }) => {
                             // a toy preprocessor, which expects to parse svelte component markup (not raw javascript)
                             try {
                                 const ast = parse(content, { modern: true, filename });

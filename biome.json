@@ -6,14 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!!**/dist"]
+    "includes": ["**", "!**/*.svelte", "!!**/dist"]
   },
   "formatter": {
     "enabled": true,
     "formatWithErrors": false,
     "indentStyle": "space",
     "lineWidth": 100,
-    "includes": ["**", "!**/*.svelte", "!**/package-lock.json", "!example/package-lock.json"]
+    "includes": ["**", "!**/package-lock.json", "!example/package-lock.json"]
   },
   "linter": {
     "enabled": true,

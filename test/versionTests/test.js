@@ -1,5 +1,5 @@
-import { existsSync, mkdirSync } from "fs";
 import { build } from "esbuild";
+import { existsSync, mkdirSync } from "fs";
 import sveltePlugin from "./index.mjs";
 
 const esbuildVersion = process.argv[2];

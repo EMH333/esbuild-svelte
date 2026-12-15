@@ -1,10 +1,10 @@
-import { test } from "uvu";
-import * as assert from "uvu/assert";
 import { build as _build } from "esbuild";
 import { typescript } from "svelte-preprocess-esbuild";
-import { sass } from "./utils/scss-preprocess.mjs";
+import { test } from "uvu";
+import * as assert from "uvu/assert";
 import sveltePlugin from "../dist/index.mjs";
 import commonOptions from "./utils/commonOptions.js";
+import { sass } from "./utils/scss-preprocess.mjs";
 
 test("Can filter out warnings", async () => {
     const resultsWithoutFilter = await _build({
