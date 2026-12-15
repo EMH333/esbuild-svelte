@@ -15,16 +15,16 @@ import esbuild from "esbuild";
 import sveltePlugin from "esbuild-svelte";
 
 esbuild
-  .build({
-    entryPoints: ["app.js"],
-    mainFields: ["svelte", "browser", "module", "main"],
-    conditions: ["svelte", "browser"],
-    bundle: true,
-    outfile: "out.js",
-    plugins: [sveltePlugin()],
-    logLevel: "info",
-  })
-  .catch(() => process.exit(1));
+    .build({
+        entryPoints: ["app.js"],
+        mainFields: ["svelte", "browser", "module", "main"],
+        conditions: ["svelte", "browser"],
+        bundle: true,
+        outfile: "out.js",
+        plugins: [sveltePlugin()],
+        logLevel: "info",
+    })
+    .catch(() => process.exit(1));
 ```
 
 The `example-js` folder of this repository is a great starting off point for a "complete" project. You can quickly get started using [degit](https://github.com/Rich-Harris/degit):
@@ -51,19 +51,19 @@ import esbuildSvelte from "esbuild-svelte";
 import sveltePreprocess from "svelte-preprocess";
 
 esbuild
-  .build({
-    entryPoints: ["index.js"],
-    mainFields: ["svelte", "browser", "module", "main"],
-    conditions: ["svelte", "browser"],
-    bundle: true,
-    outdir: "./dist",
-    plugins: [
-      esbuildSvelte({
-        preprocess: sveltePreprocess(),
-      }),
-    ],
-  })
-  .catch(() => process.exit(1));
+    .build({
+        entryPoints: ["index.js"],
+        mainFields: ["svelte", "browser", "module", "main"],
+        conditions: ["svelte", "browser"],
+        bundle: true,
+        outdir: "./dist",
+        plugins: [
+            esbuildSvelte({
+                preprocess: sveltePreprocess(),
+            }),
+        ],
+    })
+    .catch(() => process.exit(1));
 ```
 
 Typescript in `.svelte.ts` files is supported natively.
