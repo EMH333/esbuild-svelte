@@ -21,8 +21,8 @@
     "test": "uvu test/ .*\\.mjs",
     "test:compatibility": "npm run build && test/versionTests/versionTests.sh",
     "build": "node build.js",
-    "lint": "prettier --check --cache .",
-    "fix": "prettier --write --cache ."
+    "lint": "biome check",
+    "fix": "biome check --write"
   },
   "keywords": [
     "svelte",
@@ -39,9 +39,9 @@
     "svelte": ">=4.2.1 <6"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.11",
     "@types/node": "^18.15.3",
     "esbuild": "^0.28.0",
-    "prettier": "^3.9.6",
     "rewrite-imports": "^3.0.0",
     "sass": "^1.102.0",
     "svelte": "^5.56.9",
