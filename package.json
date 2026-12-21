@@ -43,7 +43,7 @@
     "@types/node": "^18.15.3",
     "esbuild": "^0.28.0",
     "rewrite-imports": "^3.0.0",
-    "sass": "^1.102.0",
+    "sass": "^2.1.0",
     "svelte": "^5.56.9",
     "svelte-preprocess-esbuild": "^3.0.0",
     "typescript": "^6",
