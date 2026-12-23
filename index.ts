@@ -1,7 +1,7 @@
 //original version from https://github.com/evanw/esbuild/blob/plugins/docs/plugin-examples.md
 
 import { readFile, statSync } from "node:fs";
-import { basename, dirname, relative } from "node:path";
+import { basename, dirname, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import type { Location, OnLoadResult, PartialMessage, Plugin, TransformOptions } from "esbuild";
@@ -174,6 +174,8 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                     ),
                 );
 
+            const workingDir = build.initialOptions.absWorkingDir || process.cwd();
+
             //Store generated css code for use in fake import
             const cssCode = new Map<string, string>();
             const fileCache = new Map<string, CacheData>();
@@ -328,14 +330,15 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
 
                     //if svelte emits css seperately, then store it in a map and import it from the js
                     if (compilerOptions.css === "external" && css?.code) {
-                        const cssPath = args.path
-                            .replace(".svelte", ".esbuild-svelte-fake-css") //TODO append instead of replace to support different svelte filters
-                            .replace(/\\/g, "/");
+                        const cssFile = basename(args.path).replace(
+                            ".svelte",
+                            ".esbuild-svelte-fake-css",
+                        ); //TODO append instead of replace to support different svelte filters
                         cssCode.set(
-                            cssPath,
+                            resolve(dirname(args.path), cssFile),
                             `${css.code}/*# sourceMappingURL=${css.map.toUrl()} */`,
                         );
-                        contents = `${contents}\nimport "${cssPath}";`;
+                        contents = `${contents}\nimport "./${cssFile}";`;
                     }
 
                     if (opts.filterWarnings) {
@@ -373,13 +376,20 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
             });
 
             //if the css exists in our map, then output it with the css loader
-            build.onResolve({ filter: FAKE_CSS_FILTER }, ({ path }) => {
-                return { path, namespace: "fakecss" };
+            build.onResolve({ filter: FAKE_CSS_FILTER }, ({ path, resolveDir }) => {
+                const fullPath = resolve(resolveDir, path);
+                return {
+                    path: relative(workingDir, fullPath).replace(/\\/g, "/"),
+                    namespace: "fakecss",
+                    pluginData: fullPath,
+                };
             });
 
-            build.onLoad({ filter: FAKE_CSS_FILTER, namespace: "fakecss" }, ({ path }) => {
-                const css = cssCode.get(path);
-                return css ? { contents: css, loader: "css", resolveDir: dirname(path) } : null;
+            build.onLoad({ filter: FAKE_CSS_FILTER, namespace: "fakecss" }, ({ pluginData }) => {
+                const css = cssCode.get(pluginData);
+                return css
+                    ? { contents: css, loader: "css", resolveDir: dirname(pluginData) }
+                    : null;
             });
 
             // this enables the cache at the end of the build. The cache is disabled by default,
