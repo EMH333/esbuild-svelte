@@ -1,7 +1,7 @@
 //original version from https://github.com/evanw/esbuild/blob/plugins/docs/plugin-examples.md
 
-import { readFile, statSync } from "node:fs";
-import { basename, dirname, relative } from "node:path";
+import { readFile, realpathSync, statSync } from "node:fs";
+import { basename, dirname, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import type { Location, OnLoadResult, PartialMessage, Plugin, TransformOptions } from "esbuild";
@@ -174,8 +174,23 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
                     ),
                 );
 
+            const initialCwd = process.cwd();
+            let workingDir: string | undefined;
+            const toCssPath = (fullPath: string) => {
+                // Resolve after setup to match esbuild's symlink handling for absWorkingDir.
+                if (workingDir === undefined) {
+                    const dir = build.initialOptions.absWorkingDir || initialCwd;
+                    try {
+                        workingDir = realpathSync(dir);
+                    } catch {
+                        workingDir = dir;
+                    }
+                }
+                return relative(workingDir, fullPath).replace(/\\/g, "/");
+            };
+
             //Store generated css code for use in fake import
-            const cssCode = new Map<string, string>();
+            const cssCode = new Map<string, { contents: string; resolveDir: string }>();
             const fileCache = new Map<string, CacheData>();
 
             //main loader
@@ -328,14 +343,17 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
 
                     //if svelte emits css seperately, then store it in a map and import it from the js
                     if (compilerOptions.css === "external" && css?.code) {
-                        const cssPath = args.path
-                            .replace(".svelte", ".esbuild-svelte-fake-css") //TODO append instead of replace to support different svelte filters
-                            .replace(/\\/g, "/");
-                        cssCode.set(
-                            cssPath,
-                            `${css.code}/*# sourceMappingURL=${css.map.toUrl()} */`,
-                        );
-                        contents = `${contents}\nimport "${cssPath}";`;
+                        const cssFile = basename(args.path).replace(
+                            ".svelte",
+                            ".esbuild-svelte-fake-css",
+                        ); //TODO append instead of replace to support different svelte filters
+                        const fullPath = resolve(dirname(args.path), cssFile);
+                        cssCode.set(toCssPath(fullPath), {
+                            contents: `${css.code}/*# sourceMappingURL=${css.map.toUrl()} */`,
+                            resolveDir: dirname(fullPath),
+                        });
+                        const cssImport = JSON.stringify(`./${cssFile}`);
+                        contents = `${contents}\nimport ${cssImport};`;
                     }
 
                     if (opts.filterWarnings) {
@@ -373,13 +391,15 @@ export default function sveltePlugin(options?: esbuildSvelteOptions): Plugin {
             });
 
             //if the css exists in our map, then output it with the css loader
-            build.onResolve({ filter: FAKE_CSS_FILTER }, ({ path }) => {
-                return { path, namespace: "fakecss" };
+            build.onResolve({ filter: FAKE_CSS_FILTER }, ({ path, resolveDir, importer }) => {
+                const baseDir = resolveDir || (importer ? dirname(importer) : "");
+                const cssPath = toCssPath(resolve(baseDir, path));
+                return cssCode.has(cssPath) ? { path: cssPath, namespace: "fakecss" } : null;
             });
 
             build.onLoad({ filter: FAKE_CSS_FILTER, namespace: "fakecss" }, ({ path }) => {
                 const css = cssCode.get(path);
-                return css ? { contents: css, loader: "css", resolveDir: dirname(path) } : null;
+                return css ? { ...css, loader: "css" } : null;
             });
 
             // this enables the cache at the end of the build. The cache is disabled by default,
