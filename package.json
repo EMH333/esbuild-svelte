@@ -39,7 +39,7 @@
     "@jridgewell/trace-mapping": "^0.3.19"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
+    "@biomejs/biome": "2.6.12",
     "@types/node": "^18.15.3",
     "esbuild": "^0.28.0",
     "rewrite-imports": "^3.0.0",
